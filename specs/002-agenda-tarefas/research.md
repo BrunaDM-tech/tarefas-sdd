@@ -87,7 +87,7 @@ Ambiente verificado: Python 3.14.4, FastAPI 0.165.2, Pydantic 2.14.4, httpx 0.29
   a `nova_tarefa` (a função pura não gera aleatoriedade). A ordem "como foram
   registradas" é a ordem de inserção do `dict` do repositório (garantida pelo Python);
   `dia_da_agenda` filtra preservando a ordem recebida.
-- **Rationale**: dispensa relógio (o "momento do registro" da spec é representado pela
+- **Rationale**: dispensa relógio (a "ordem em que foram registradas" da spec é representada pela
   ordem de inserção), o que mantém o domínio determinístico e testável.
 - **Alternatives considered**: contador inteiro (expõe quantidade de tarefas e facilita
   adivinhar ids); timestamp (empates e dependência de relógio nos testes).

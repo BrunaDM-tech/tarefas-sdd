@@ -160,8 +160,8 @@ verificar a recusa.
 
 - **Tarefa**: algo que a pessoa vai fazer ou fez num dia. Atributos: identificador único
   (gerado pelo sistema), nome (texto obrigatório, 1 a 200 caracteres), dia (data
-  obrigatória, sem horário), situação (feita ou não feita) e momento do registro (usado para
-  ordenar as tarefas de um mesmo dia).
+  obrigatória, sem horário) e situação (feita ou não feita). As tarefas de um mesmo dia
+  aparecem na ordem em que foram registradas; essa ordem não é um dado informado pela pessoa.
 - **Dia da agenda**: uma data do calendário e as tarefas registradas nela. Todo dia existe na
   agenda, mesmo sem tarefas; não é criado nem guardado separadamente, é montado na consulta.
 
