@@ -237,3 +237,10 @@ Task: "T031 tests/api/test_marcar.py"
 - [Story] liga a tarefa à história para rastreabilidade
 - Faça commit ao fim de cada tarefa ou grupo lógico; nunca com testes falhando na branch do PR
 - Cada fase termina num checkpoint em que a história pode ser validada sozinha
+
+---
+
+## Phase 7: Convergence
+
+- [ ] T045 Fazer o 405 de `/tarefas` anunciar todos os métodos aceitos (`Allow: GET, POST`), não só o da primeira rota que o Starlette encontra; primeiro acrescentar em `tests/api/test_problemas.py` a verificação do cabeçalho `Allow` em `DELETE /tarefas` (ver falhar), depois ajustar `src/tarefas_sdd/problemas.py` (ex.: no handler de 405, montar `Allow` com os métodos de todas as rotas de `request.app.routes` cujo caminho casa com a requisição) per Constitution: Restrições Técnicas — semântica HTTP padrão (partial)
+- [ ] T046 Remover de `_MENSAGENS_VALIDACAO` em `src/tarefas_sdd/problemas.py` a entrada `list_type` ("Deve ser uma lista."), que nenhum campo da API usa e não está na tabela "Mensagens" de contracts/api.md — ou, se for mantida, acrescentá-la ao contrato com justificativa per contracts/api.md "Mensagens" (unrequested)
