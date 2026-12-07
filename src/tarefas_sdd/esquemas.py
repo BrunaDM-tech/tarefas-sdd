@@ -48,3 +48,23 @@ class DiaDaAgendaResposta(ModeloBase):
     @classmethod
     def de_dia(cls, d: DiaDaAgenda) -> Self:
         return cls(dia=d.dia, tarefas=[TarefaResposta.de_tarefa(t) for t in d.tarefas])
+
+
+# --- Documentação dos erros no OpenAPI (T044) ----------------------------------
+# Só descrevem o formato já produzido por problemas.py; não são usados para montar respostas.
+
+
+class ParametroInvalido(ModeloBase):
+    name: str
+    reason: str
+
+
+class Problema(ModeloBase):
+    """Problem Details (RFC 9457), como em contracts/api.md."""
+
+    type: str
+    title: str
+    status: int
+    detail: str
+    instance: str
+    invalid_params: list[ParametroInvalido] | None = None
