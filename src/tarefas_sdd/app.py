@@ -7,8 +7,19 @@ from datetime import date
 from fastapi import Depends, FastAPI, Query, Request, Response
 from pydantic import AfterValidator
 
-from tarefas_sdd.dominio import dia_da_agenda, interpretar_dia, nova_tarefa
-from tarefas_sdd.esquemas import DiaDaAgendaResposta, TarefaCriar, TarefaResposta
+from tarefas_sdd.dominio import (
+    desmarcar,
+    dia_da_agenda,
+    interpretar_dia,
+    marcar_feita,
+    nova_tarefa,
+)
+from tarefas_sdd.esquemas import (
+    DiaDaAgendaResposta,
+    SituacaoAtualizar,
+    TarefaCriar,
+    TarefaResposta,
+)
 from tarefas_sdd.problemas import registrar_handlers
 from tarefas_sdd.repositorio import RepositorioEmMemoria
 
@@ -41,6 +52,15 @@ def criar_app() -> FastAPI:
         # O validador do domínio já converteu o texto em `date` (research R1).
         dia_pedido: date = dia  # type: ignore[assignment]
         return DiaDaAgendaResposta.de_dia(dia_da_agenda(repo.listar(), dia_pedido))
+
+    @app.patch("/tarefas/{id}", response_model=TarefaResposta)
+    async def atualizar_situacao(
+        id: str, dados: SituacaoAtualizar, repo: Repositorio
+    ) -> TarefaResposta:
+        tarefa = repo.obter(id)  # TarefaNaoEncontrada vira 404 em problemas.py
+        atualizada = marcar_feita(tarefa) if dados.feita else desmarcar(tarefa)
+        repo.salvar(atualizada)
+        return TarefaResposta.de_tarefa(atualizada)
 
     return app
 

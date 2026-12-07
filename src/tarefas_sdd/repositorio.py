@@ -2,7 +2,7 @@
 
 from uuid import uuid4
 
-from tarefas_sdd.dominio import Tarefa
+from tarefas_sdd.dominio import Tarefa, TarefaNaoEncontrada
 
 
 class RepositorioEmMemoria:
@@ -16,7 +16,10 @@ class RepositorioEmMemoria:
         self._tarefas[tarefa.id] = tarefa
 
     def obter(self, id: str) -> Tarefa:
-        return self._tarefas[id]
+        try:
+            return self._tarefas[id]
+        except KeyError:
+            raise TarefaNaoEncontrada(id) from None
 
     def salvar(self, tarefa: Tarefa) -> None:
         self._tarefas[tarefa.id] = tarefa

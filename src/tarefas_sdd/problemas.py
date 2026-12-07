@@ -8,6 +8,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from tarefas_sdd.dominio import TarefaNaoEncontrada
+
 PROBLEM_JSON = "application/problem+json"
 
 _DETALHES_HTTP = {
@@ -48,6 +50,16 @@ def problema(
         **extensoes,
     }
     return JSONResponse(corpo, status_code=status, media_type=PROBLEM_JSON)
+
+
+async def _tarefa_nao_encontrada(request: Request, exc: TarefaNaoEncontrada) -> JSONResponse:
+    return problema(
+        request,
+        status=404,
+        title="Tarefa não encontrada",
+        detail=str(exc),
+        type="/problemas/tarefa-nao-encontrada",
+    )
 
 
 async def _erro_http(request: Request, exc: StarletteHTTPException) -> JSONResponse:
@@ -97,5 +109,6 @@ async def _erro_interno(request: Request, exc: Exception) -> JSONResponse:
 
 def registrar_handlers(app: FastAPI) -> None:
     app.add_exception_handler(RequestValidationError, _erro_validacao)
+    app.add_exception_handler(TarefaNaoEncontrada, _tarefa_nao_encontrada)
     app.add_exception_handler(StarletteHTTPException, _erro_http)
     app.add_exception_handler(Exception, _erro_interno)

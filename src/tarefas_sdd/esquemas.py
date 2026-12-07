@@ -3,7 +3,7 @@
 from datetime import date
 from typing import Annotated, Self
 
-from pydantic import AfterValidator, BaseModel, ConfigDict
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 from tarefas_sdd.dominio import DiaDaAgenda, Tarefa, interpretar_dia, normalizar_nome
@@ -20,6 +20,14 @@ class TarefaCriar(ModeloBase):
     # Entra como texto; o validador do domínio devolve `date`. O tipo `date` do Pydantic
     # não é usado porque aceita horário e timestamp (research R1).
     dia: Annotated[str, AfterValidator(interpretar_dia)]
+
+
+
+class SituacaoAtualizar(ModeloBase):
+    model_config = ConfigDict(extra="forbid")
+
+    # Estrito: só `true`/`false` do JSON; "true", "sim" ou 1 são recusados.
+    feita: Annotated[bool, Field(strict=True)]
 
 
 class TarefaResposta(ModeloBase):

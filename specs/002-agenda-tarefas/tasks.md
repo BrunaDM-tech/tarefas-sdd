@@ -132,19 +132,19 @@ Projeto único com layout `src/` do uv: código em `src/tarefas_sdd/`, testes em
 
 ### Tests for User Story 3 (escrever primeiro, ver falhar) ⚠️
 
-- [ ] T029 [P] [US3] Em `tests/unit/test_transicoes.py`, adicionar testes de `marcar_feita(t)` e `desmarcar(t)`: não feita → feita; feita → não feita; marcar uma já feita e desmarcar uma já não feita devolvem tarefa igual à original (idempotentes, FR-010); `id`, `nome` e `dia` nunca mudam; a tarefa original não é alterada (dataclass imutável); uma tarefa com dia futuro pode ser marcada (FR-009)
-- [ ] T030 [P] [US3] Em `tests/unit/test_repositorio.py`, adicionar: `obter("nao-existe")` e `obter("abc")` (formato inválido) levantam `TarefaNaoEncontrada` (subclasse de `LookupError`) com a mensagem "Não existe tarefa com o identificador 'abc'." (research R3)
-- [ ] T031 [P] [US3] Escrever `tests/api/test_marcar.py` com os cenários 1–5 da US3: `PATCH /tarefas/{id}` `{"feita": true}` → 200 com a tarefa completa e `feita: true`; repetir → 200 igual; `{"feita": false}` → 200 `feita: false`; repetir → 200 igual; tarefa com dia futuro pode ser marcada; após marcar, `GET /tarefas?dia=...` já mostra `feita: true` (SC-005); `nome` e `dia` inalterados; `id` inexistente e `id` malformado (`"abc"`) → 404 `problem+json`, `type == "/problemas/tarefa-nao-encontrada"`, `title == "Tarefa não encontrada"`, `instance == "/tarefas/abc"`; corpo sem `feita`, `{"feita": "sim"}`, `{"feita": 1}` → 422 com `invalidParams[0].name == "feita"`; `{"feita": true, "nome": "x"}` → 422 com `name == "nome"`; `id` inexistente com corpo inválido → 422 (validação antes da busca, contracts/api.md)
+- [X] T029 [P] [US3] Em `tests/unit/test_transicoes.py`, adicionar testes de `marcar_feita(t)` e `desmarcar(t)`: não feita → feita; feita → não feita; marcar uma já feita e desmarcar uma já não feita devolvem tarefa igual à original (idempotentes, FR-010); `id`, `nome` e `dia` nunca mudam; a tarefa original não é alterada (dataclass imutável); uma tarefa com dia futuro pode ser marcada (FR-009)
+- [X] T030 [P] [US3] Em `tests/unit/test_repositorio.py`, adicionar: `obter("nao-existe")` e `obter("abc")` (formato inválido) levantam `TarefaNaoEncontrada` (subclasse de `LookupError`) com a mensagem "Não existe tarefa com o identificador 'abc'." (research R3)
+- [X] T031 [P] [US3] Escrever `tests/api/test_marcar.py` com os cenários 1–5 da US3: `PATCH /tarefas/{id}` `{"feita": true}` → 200 com a tarefa completa e `feita: true`; repetir → 200 igual; `{"feita": false}` → 200 `feita: false`; repetir → 200 igual; tarefa com dia futuro pode ser marcada; após marcar, `GET /tarefas?dia=...` já mostra `feita: true` (SC-005); `nome` e `dia` inalterados; `id` inexistente e `id` malformado (`"abc"`) → 404 `problem+json`, `type == "/problemas/tarefa-nao-encontrada"`, `title == "Tarefa não encontrada"`, `instance == "/tarefas/abc"`; corpo sem `feita`, `{"feita": "sim"}`, `{"feita": 1}` → 422 com `invalidParams[0].name == "feita"`; `{"feita": true, "nome": "x"}` → 422 com `name == "nome"`; `id` inexistente com corpo inválido → 422 (validação antes da busca, contracts/api.md)
 
 ### Implementation for User Story 3
 
-- [ ] T032 [US3] Em `src/tarefas_sdd/dominio.py`, adicionar `marcar_feita(t: Tarefa) -> Tarefa` e `desmarcar(t: Tarefa) -> Tarefa` usando `dataclasses.replace` (data-model "Transições de estado")
-- [ ] T033 [US3] Em `src/tarefas_sdd/dominio.py`, adicionar `TarefaNaoEncontrada(LookupError)` com o atributo `id` e a mensagem "Não existe tarefa com o identificador '{id}'."
-- [ ] T034 [US3] Em `src/tarefas_sdd/esquemas.py`, adicionar `SituacaoAtualizar(ModeloBase)` com `extra="forbid"` e `feita: Annotated[bool, Field(strict=True)]` (só `true`/`false` JSON)
-- [ ] T035 [US3] Em `src/tarefas_sdd/repositorio.py`, fazer `obter(id)` levantar `TarefaNaoEncontrada(id)` em vez de `KeyError`
-- [ ] T036 [US3] Em `src/tarefas_sdd/problemas.py`, adicionar o handler de `TarefaNaoEncontrada` → 404 com `type="/problemas/tarefa-nao-encontrada"`, `title="Tarefa não encontrada"`, `detail=str(exc)`; registrar em `registrar_handlers`
-- [ ] T037 [US3] Em `src/tarefas_sdd/app.py`, adicionar `PATCH /tarefas/{id}` (`async def`, `response_model=TarefaResposta`, `id: str` no caminho, corpo `SituacaoAtualizar`): `t = repo.obter(id)`, aplicar `marcar_feita` ou `desmarcar` conforme `dados.feita`, `repo.salvar(...)` e devolver `TarefaResposta.de_tarefa(...)`
-- [ ] T038 [US3] Rodar `uv run pytest` e confirmar que T029–T031 passam, sem quebrar as fases anteriores
+- [X] T032 [US3] Em `src/tarefas_sdd/dominio.py`, adicionar `marcar_feita(t: Tarefa) -> Tarefa` e `desmarcar(t: Tarefa) -> Tarefa` usando `dataclasses.replace` (data-model "Transições de estado")
+- [X] T033 [US3] Em `src/tarefas_sdd/dominio.py`, adicionar `TarefaNaoEncontrada(LookupError)` com o atributo `id` e a mensagem "Não existe tarefa com o identificador '{id}'."
+- [X] T034 [US3] Em `src/tarefas_sdd/esquemas.py`, adicionar `SituacaoAtualizar(ModeloBase)` com `extra="forbid"` e `feita: Annotated[bool, Field(strict=True)]` (só `true`/`false` JSON)
+- [X] T035 [US3] Em `src/tarefas_sdd/repositorio.py`, fazer `obter(id)` levantar `TarefaNaoEncontrada(id)` em vez de `KeyError`
+- [X] T036 [US3] Em `src/tarefas_sdd/problemas.py`, adicionar o handler de `TarefaNaoEncontrada` → 404 com `type="/problemas/tarefa-nao-encontrada"`, `title="Tarefa não encontrada"`, `detail=str(exc)`; registrar em `registrar_handlers`
+- [X] T037 [US3] Em `src/tarefas_sdd/app.py`, adicionar `PATCH /tarefas/{id}` (`async def`, `response_model=TarefaResposta`, `id: str` no caminho, corpo `SituacaoAtualizar`): `t = repo.obter(id)`, aplicar `marcar_feita` ou `desmarcar` conforme `dados.feita`, `repo.salvar(...)` e devolver `TarefaResposta.de_tarefa(...)`
+- [X] T038 [US3] Rodar `uv run pytest` e confirmar que T029–T031 passam, sem quebrar as fases anteriores
 
 **Checkpoint**: as três histórias funcionam de forma independente. Abrir o PR 3.
 

@@ -4,7 +4,9 @@ from dataclasses import replace
 from datetime import date
 from uuid import UUID
 
-from tarefas_sdd.dominio import Tarefa
+import pytest
+
+from tarefas_sdd.dominio import Tarefa, TarefaNaoEncontrada
 from tarefas_sdd.repositorio import RepositorioEmMemoria
 
 
@@ -56,3 +58,16 @@ def test_salvar_substitui_mantendo_a_posicao() -> None:
 
     assert repo.listar() == [a, b_feita, c]
     assert repo.obter("b").feita is True
+
+
+@pytest.mark.parametrize("id", ["nao-existe", "abc"])
+def test_obter_tarefa_inexistente_levanta_tarefa_nao_encontrada(id: str) -> None:
+    repo = RepositorioEmMemoria()
+    repo.adicionar(_tarefa("a"))
+
+    with pytest.raises(TarefaNaoEncontrada, match=f"Não existe tarefa com o identificador '{id}'."):
+        repo.obter(id)
+
+
+def test_tarefa_nao_encontrada_e_um_lookup_error() -> None:
+    assert issubclass(TarefaNaoEncontrada, LookupError)

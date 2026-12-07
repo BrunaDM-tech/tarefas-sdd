@@ -6,7 +6,7 @@ e não acessa o armazenamento (constituição, Princípio IV).
 
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 LIMITE_NOME = 200
@@ -20,6 +20,14 @@ class NomeInvalido(ValueError):
 
 class DiaInvalido(ValueError):
     """O dia não é uma data de calendário válida no formato AAAA-MM-DD (FR-005)."""
+
+
+class TarefaNaoEncontrada(LookupError):
+    """Não existe tarefa com o identificador pedido (FR-011)."""
+
+    def __init__(self, id: str) -> None:
+        super().__init__(f"Não existe tarefa com o identificador '{id}'.")
+        self.id = id
 
 
 @dataclass(frozen=True)
@@ -66,3 +74,13 @@ def nova_tarefa(id: str, nome: str, dia: date) -> Tarefa:
 def dia_da_agenda(tarefas: Iterable[Tarefa], dia: date) -> DiaDaAgenda:
     """Monta o dia pedido com só as tarefas dele, na ordem recebida (FR-007, FR-008)."""
     return DiaDaAgenda(dia=dia, tarefas=tuple(t for t in tarefas if t.dia == dia))
+
+
+def marcar_feita(tarefa: Tarefa) -> Tarefa:
+    """Marca como feita; marcar uma tarefa já feita não muda nada (FR-009, FR-010)."""
+    return replace(tarefa, feita=True)
+
+
+def desmarcar(tarefa: Tarefa) -> Tarefa:
+    """Volta para "não feita"; desmarcar uma já não feita não muda nada (FR-009, FR-010)."""
+    return replace(tarefa, feita=False)
