@@ -22,6 +22,12 @@ Se marcou errado, quer poder desmarcar. Uma tarefa sem nome não faz sentido."
 - Q: A pessoa precisa excluir tarefas ou mudá-las de dia nesta versão? → A: Não; excluir e
   mudar de dia ficam para uma funcionalidade futura.
 
+### Session 2026-12-07
+
+- Q: O que acontece com um dia sem nenhuma tarefa na agenda? → A: O dia continua existindo:
+  a consulta devolve o próprio dia junto com a lista das tarefas dele, vazia quando não há
+  nenhuma.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Registrar uma tarefa num dia (Priority: P1)
@@ -69,9 +75,9 @@ verificar que vêm exatamente as daquele dia, na ordem em que foram registradas.
 
 1. **Given** as tarefas A (dia 2026-12-09), B (dia 2026-12-10) e C (dia 2026-12-09),
    registradas nessa ordem, **When** a pessoa pede as tarefas do dia 2026-12-09, **Then**
-   recebe A e C, nessa ordem, cada uma com sua situação.
+   recebe o dia 2026-12-09 com as tarefas A e C, nessa ordem, cada uma com sua situação.
 2. **Given** nenhuma tarefa no dia 2026-12-11, **When** a pessoa pede as tarefas desse dia,
-   **Then** recebe uma lista vazia (não um erro).
+   **Then** recebe o dia 2026-12-11 com uma lista de tarefas vazia (não um erro).
 3. **Given** qualquer estado, **When** a pessoa pede as tarefas sem informar o dia ou com um
    dia inválido, **Then** o pedido é recusado com uma mensagem explicando o problema.
 
@@ -134,10 +140,11 @@ verificar a recusa.
   e ano, sem horário) e MUST recusar registros sem dia ou com dia inválido. Qualquer data
   válida é aceita, seja no passado, hoje ou no futuro.
 - **FR-006**: Toda tarefa registrada MUST receber um identificador único.
-- **FR-007**: O sistema MUST permitir consultar as tarefas de um dia específico, devolvendo
-  apenas as tarefas daquele dia, na ordem em que foram registradas.
-- **FR-008**: A consulta de um dia sem tarefas MUST devolver uma lista vazia; a consulta sem
-  dia ou com dia inválido MUST ser recusada.
+- **FR-007**: O sistema MUST permitir consultar um dia específico, devolvendo o próprio dia
+  e apenas as tarefas daquele dia, na ordem em que foram registradas.
+- **FR-008**: Todo dia válido MUST poder ser consultado, tenha tarefas ou não: um dia sem
+  tarefas é devolvido com a lista de tarefas vazia. A consulta sem dia ou com dia inválido
+  MUST ser recusada.
 - **FR-009**: O sistema MUST permitir marcar uma tarefa existente como feita e desmarcá-la,
   voltando a "não feita", independentemente de o dia ser passado, hoje ou futuro.
 - **FR-010**: Marcar uma tarefa já feita e desmarcar uma tarefa já não feita MUST ser aceitos
@@ -155,6 +162,8 @@ verificar a recusa.
   (gerado pelo sistema), nome (texto obrigatório, 1 a 200 caracteres), dia (data
   obrigatória, sem horário), situação (feita ou não feita) e momento do registro (usado para
   ordenar as tarefas de um mesmo dia).
+- **Dia da agenda**: uma data do calendário e as tarefas registradas nela. Todo dia existe na
+  agenda, mesmo sem tarefas; não é criado nem guardado separadamente, é montado na consulta.
 
 ## Success Criteria *(mandatory)*
 
