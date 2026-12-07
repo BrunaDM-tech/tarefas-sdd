@@ -32,8 +32,9 @@
 ## Notes
 
 - Validação concluída na 1ª iteração; todos os itens passam.
-- Lacunas resolvidas com padrões razoáveis (ver Assumptions e Edge Cases): registrar já como
-  feita, dias passados permitidos, marcar/desmarcar idempotentes, limite de 200 caracteres,
+- Lacunas resolvidas com padrões razoáveis (ver Assumptions e Edge Cases): toda tarefa
+  nasce "não feita", dias passados permitidos, marcar/desmarcar idempotentes, limite de 200 caracteres,
   sistema não precisa saber qual é "hoje".
-- FR-014 menciona o celular futuro apenas como restrição de escopo, sem prescrever tecnologia.
+- O uso futuro pelo celular foi movido de FR-014 para Assumptions em 2026-12-07, por não ser
+  testável.
 - Esta spec substitui a antiga `001-gerenciar-tarefas`, removida em 2026-12-06.

@@ -9,9 +9,7 @@
 **Input**: User description: "A pessoa quer organizar as tarefas do dia a dia como uma agenda.
 Cada tarefa tem um nome e um dia. Ela quer registrar o que precisa fazer nos próximos dias e
 também o que fez hoje. Quer ver as tarefas de um dia específico e marcar cada uma como feita.
-Se marcou errado, quer poder desmarcar. Uma tarefa sem nome não faz sentido. A pessoa quer
-usar no celular, mas o aplicativo de celular fica para depois: agora o foco é guardar e
-organizar as tarefas."
+Se marcou errado, quer poder desmarcar. Uma tarefa sem nome não faz sentido."
 
 ## Clarifications
 
@@ -28,8 +26,8 @@ organizar as tarefas."
 
 ### User Story 1 - Registrar uma tarefa num dia (Priority: P1)
 
-A pessoa anota uma tarefa informando o nome e o dia em que ela acontece: pode ser um dos
-próximos dias (algo a fazer) ou hoje. Toda tarefa nasce "não feita"; para registrar algo que
+A pessoa anota uma tarefa informando o nome e o dia em que ela acontece; o dia pode ser
+passado, hoje ou futuro. Toda tarefa nasce "não feita"; para registrar algo que
 já fez, a pessoa registra a tarefa e depois a marca como feita (User Story 3).
 
 **Why this priority**: sem registrar tarefas não existe agenda; sozinha, esta história já
@@ -150,8 +148,6 @@ verificar a recusa.
   compreensível, no formato padronizado de erros do projeto.
 - **FR-013**: Toda operação bem-sucedida de registrar, marcar ou desmarcar MUST devolver a
   tarefa resultante (identificador, nome, dia e situação).
-- **FR-014**: As operações MUST ficar disponíveis de forma que um aplicativo de celular
-  futuro possa usá-las sem mudanças nas regras definidas aqui.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -173,8 +169,8 @@ verificar a recusa.
 - **SC-004**: Em 100% dos casos, a consulta de um dia devolve exatamente as tarefas daquele
   dia — nenhuma a mais, nenhuma a menos.
 - **SC-005**: Marcar ou desmarcar aparece imediatamente na próxima consulta do dia.
-- **SC-006**: Com até 1.000 tarefas guardadas, a pessoa vê as tarefas de um dia sem espera
-  perceptível.
+- **SC-006**: A consulta de um dia responde em menos de 1 segundo com até 1.000 tarefas
+  guardadas.
 - **SC-007**: Toda recusa traz uma mensagem que permite à pessoa entender o que corrigir sem
   consultar documentação adicional.
 
@@ -184,6 +180,8 @@ verificar a recusa.
   versão.
 - O aplicativo de celular e qualquer interface visual estão fora do escopo; esta
   funcionalidade cobre apenas guardar e organizar as tarefas.
+- As operações ficarão disponíveis de forma que um aplicativo de celular futuro possa usá-las
+  sem mudanças nas regras definidas aqui.
 - As tarefas existem apenas enquanto o sistema está em execução (dados em memória, conforme a
   constituição); perdê-las ao reiniciar é aceitável.
 - O dia é sempre informado pela pessoa; o sistema não precisa saber qual é "hoje" nem lidar
