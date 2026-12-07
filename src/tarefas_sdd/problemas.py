@@ -7,6 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.routing import Match, Route
 
 from tarefas_sdd.dominio import TarefaNaoEncontrada
 
@@ -29,7 +30,6 @@ _MENSAGENS_VALIDACAO = {
     "model_attributes_type": _CORPO_INVALIDO,
     "model_type": _CORPO_INVALIDO,
     "dict_type": _CORPO_INVALIDO,
-    "list_type": "Deve ser uma lista.",
 }
 
 
@@ -72,7 +72,19 @@ async def _erro_http(request: Request, exc: StarletteHTTPException) -> JSONRespo
     )
     if exc.headers:
         resposta.headers.update(exc.headers)
+    if status == 405:
+        # O Starlette só informa os métodos da primeira rota do caminho; a RFC 9110 pede todos.
+        resposta.headers["Allow"] = _metodos_do_caminho(request)
     return resposta
+
+
+def _metodos_do_caminho(request: Request) -> str:
+    metodos: set[str] = set()
+    for rota in request.app.router.routes:
+        if isinstance(rota, Route) and rota.methods and rota.matches(request.scope)[0] != Match.NONE:
+            metodos |= rota.methods
+    metodos.discard("HEAD")  # o Starlette acrescenta HEAD junto com GET; a API não o anuncia
+    return ", ".join(sorted(metodos))
 
 
 def _parametro_invalido(erro: dict[str, Any]) -> dict[str, str]:

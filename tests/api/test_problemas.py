@@ -78,3 +78,39 @@ def test_dominio_nao_importa_fastapi_nem_pydantic() -> None:
 
     for proibido in ("import fastapi", "from fastapi", "import pydantic", "from pydantic"):
         assert proibido not in codigo
+
+
+def _metodos_permitidos(resposta) -> set[str]:  # type: ignore[no-untyped-def]
+    return {m.strip() for m in resposta.headers["allow"].split(",")}
+
+
+def test_405_anuncia_todos_os_metodos_de_tarefas(cliente: TestClient) -> None:
+    """T045: /tarefas aceita GET e POST; o Allow do 405 deve listar os dois (RFC 9110)."""
+    resposta = cliente.delete("/tarefas")
+
+    assert resposta.status_code == 405
+    assert _metodos_permitidos(resposta) == {"GET", "POST"}
+
+
+def test_405_anuncia_os_metodos_de_uma_tarefa(cliente: TestClient) -> None:
+    resposta = cliente.put("/tarefas/abc", json={"feita": True})
+
+    assert resposta.status_code == 405
+    assert _metodos_permitidos(resposta) == {"PATCH"}
+
+
+# Mensagens da tabela "Mensagens" de contracts/api.md que vêm da tradução de erros do Pydantic.
+MENSAGENS_DO_CONTRATO = {
+    "Campo obrigatório.",
+    "Deve ser um texto.",
+    "Deve ser verdadeiro (true) ou falso (false).",
+    "Campo não aceito nesta operação.",
+    "O corpo deve ser um objeto JSON.",
+}
+
+
+def test_traducoes_de_validacao_so_usam_mensagens_do_contrato() -> None:
+    """T046: a tabela de tradução não deve ter mensagens fora do contrato."""
+    from tarefas_sdd.problemas import _MENSAGENS_VALIDACAO
+
+    assert set(_MENSAGENS_VALIDACAO.values()) <= MENSAGENS_DO_CONTRATO
