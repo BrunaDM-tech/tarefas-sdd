@@ -1,0 +1,33 @@
+"""Modelos de entrada e saída da API (JSON em camelCase via alias)."""
+
+from datetime import date
+from typing import Annotated, Self
+
+from pydantic import AfterValidator, BaseModel, ConfigDict
+from pydantic.alias_generators import to_camel
+
+from tarefas_sdd.dominio import Tarefa, interpretar_dia, normalizar_nome
+
+
+class ModeloBase(BaseModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+
+
+class TarefaCriar(ModeloBase):
+    model_config = ConfigDict(extra="forbid")
+
+    nome: Annotated[str, AfterValidator(normalizar_nome)]
+    # Entra como texto; o validador do domínio devolve `date`. O tipo `date` do Pydantic
+    # não é usado porque aceita horário e timestamp (research R1).
+    dia: Annotated[str, AfterValidator(interpretar_dia)]
+
+
+class TarefaResposta(ModeloBase):
+    id: str
+    nome: str
+    dia: date
+    feita: bool
+
+    @classmethod
+    def de_tarefa(cls, t: Tarefa) -> Self:
+        return cls(id=t.id, nome=t.nome, dia=t.dia, feita=t.feita)
