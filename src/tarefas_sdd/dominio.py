@@ -5,6 +5,7 @@ e não acessa o armazenamento (constituição, Princípio IV).
 """
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 
@@ -27,6 +28,14 @@ class Tarefa:
     nome: str
     dia: date
     feita: bool
+
+
+@dataclass(frozen=True)
+class DiaDaAgenda:
+    """Um dia do calendário e as tarefas dele; existe mesmo sem tarefas (FR-008)."""
+
+    dia: date
+    tarefas: tuple[Tarefa, ...]
 
 
 def normalizar_nome(nome: str) -> str:
@@ -52,3 +61,8 @@ def interpretar_dia(texto: str) -> date:
 def nova_tarefa(id: str, nome: str, dia: date) -> Tarefa:
     """Cria uma tarefa válida; toda tarefa nasce "não feita" (FR-002)."""
     return Tarefa(id=id, nome=normalizar_nome(nome), dia=dia, feita=False)
+
+
+def dia_da_agenda(tarefas: Iterable[Tarefa], dia: date) -> DiaDaAgenda:
+    """Monta o dia pedido com só as tarefas dele, na ordem recebida (FR-007, FR-008)."""
+    return DiaDaAgenda(dia=dia, tarefas=tuple(t for t in tarefas if t.dia == dia))

@@ -6,7 +6,7 @@ from typing import Annotated, Self
 from pydantic import AfterValidator, BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
-from tarefas_sdd.dominio import Tarefa, interpretar_dia, normalizar_nome
+from tarefas_sdd.dominio import DiaDaAgenda, Tarefa, interpretar_dia, normalizar_nome
 
 
 class ModeloBase(BaseModel):
@@ -31,3 +31,12 @@ class TarefaResposta(ModeloBase):
     @classmethod
     def de_tarefa(cls, t: Tarefa) -> Self:
         return cls(id=t.id, nome=t.nome, dia=t.dia, feita=t.feita)
+
+
+class DiaDaAgendaResposta(ModeloBase):
+    dia: date
+    tarefas: list[TarefaResposta]
+
+    @classmethod
+    def de_dia(cls, d: DiaDaAgenda) -> Self:
+        return cls(dia=d.dia, tarefas=[TarefaResposta.de_tarefa(t) for t in d.tarefas])

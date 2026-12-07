@@ -2,10 +2,13 @@
 
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Request, Response
+from datetime import date
 
-from tarefas_sdd.dominio import nova_tarefa
-from tarefas_sdd.esquemas import TarefaCriar, TarefaResposta
+from fastapi import Depends, FastAPI, Query, Request, Response
+from pydantic import AfterValidator
+
+from tarefas_sdd.dominio import dia_da_agenda, interpretar_dia, nova_tarefa
+from tarefas_sdd.esquemas import DiaDaAgendaResposta, TarefaCriar, TarefaResposta
 from tarefas_sdd.problemas import registrar_handlers
 from tarefas_sdd.repositorio import RepositorioEmMemoria
 
@@ -30,6 +33,14 @@ def criar_app() -> FastAPI:
         repo.adicionar(tarefa)
         response.headers["Location"] = f"/tarefas/{tarefa.id}"
         return TarefaResposta.de_tarefa(tarefa)
+
+    @app.get("/tarefas", response_model=DiaDaAgendaResposta)
+    async def consultar_dia(
+        dia: Annotated[str, Query(), AfterValidator(interpretar_dia)], repo: Repositorio
+    ) -> DiaDaAgendaResposta:
+        # O validador do domínio já converteu o texto em `date` (research R1).
+        dia_pedido: date = dia  # type: ignore[assignment]
+        return DiaDaAgendaResposta.de_dia(dia_da_agenda(repo.listar(), dia_pedido))
 
     return app
 
