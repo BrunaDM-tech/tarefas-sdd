@@ -1,18 +1,3 @@
-<!--
-Sync Impact Report
-- Version change: (template não preenchido) → 1.0.0
-- Princípios definidos (primeira ratificação):
-  - [PRINCIPLE_1_NAME] → I. Contrato JSON em camelCase
-  - [PRINCIPLE_2_NAME] → II. Erros como Problem Details (RFC 9457)
-  - [PRINCIPLE_3_NAME] → III. Teste Primeiro (INEGOCIÁVEL)
-  - [PRINCIPLE_4_NAME] → IV. Regras de Negócio em Funções Puras
-  - [PRINCIPLE_5_NAME] → V. Mudanças Pequenas
-- Added sections: Restrições Técnicas; Fluxo de Desenvolvimento; Governance
-- Removed sections: nenhuma
-- Templates: nenhum template modificado (lidos em tempo de execução pelos comandos Spec Kit)
-- Follow-up TODOs: nenhum
--->
-
 # API de Tarefas Constitution
 
 ## Core Principles
