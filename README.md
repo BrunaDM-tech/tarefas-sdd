@@ -40,6 +40,24 @@ o CI roda o mesmo comando):
 npx @stoplight/spectral-cli@6 lint openapi.json --fail-severity warn
 ```
 
+## Mudanças que quebram clientes (oasdiff)
+
+Em todo pull request, o CI compara o `openapi.json` da `master` (antes) com o do
+PR (depois) usando o [oasdiff](https://github.com/oasdiff/oasdiff). Ele lista o que
+mudou na API e reprova o PR se alguma mudança quebrar quem já usa a API (remover
+rota ou campo da resposta, exigir um campo novo no pedido, etc.). Para rodar
+localmente, com o binário do oasdiff instalado:
+
+```bash
+git show origin/master:openapi.json > antes.json
+oasdiff changelog antes.json openapi.json            # tudo o que mudou
+oasdiff breaking antes.json openapi.json --fail-on ERR  # só o que quebra
+```
+
+Se a quebra for intencional, isso deve ser uma decisão consciente, registrada
+na spec e na descrição do PR (por exemplo, marcando a rota como `deprecated`
+antes de removê-la).
+
 ## Subir a API
 
 ```bash
