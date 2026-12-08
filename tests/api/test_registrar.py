@@ -21,10 +21,10 @@ def test_registra_tarefa_com_nome_e_dia(cliente: TestClient) -> None:
     assert resposta.status_code == 201
     assert resposta.headers["content-type"].startswith("application/json")
     corpo = resposta.json()
-    assert set(corpo) == {"id", "nome", "dia", "feita"}
+    assert set(corpo) == {"id", "nome", "dia", "concluida"}
     assert corpo["nome"] == "Ir ao dentista"
     assert corpo["dia"] == "2026-12-09"
-    assert corpo["feita"] is False
+    assert corpo["concluida"] is False
     assert corpo["id"]
     assert resposta.headers["location"] == f"/tarefas/{corpo['id']}"
 
@@ -34,7 +34,7 @@ def test_tarefa_registrada_hoje_nasce_nao_feita(cliente: TestClient) -> None:
     resposta = cliente.post("/tarefas", json={"nome": "Caminhar 30 minutos", "dia": "2026-12-07"})
 
     assert resposta.status_code == 201
-    assert resposta.json()["feita"] is False
+    assert resposta.json()["concluida"] is False
 
 
 def test_nome_volta_sem_espacos_nas_pontas(cliente: TestClient) -> None:
@@ -77,8 +77,8 @@ CASOS_INVALIDOS: list[tuple[str, dict[str, Any], str, str]] = [
     ("dia numérico", {"nome": "Pão", "dia": 1765238400}, "dia", "Deve ser um texto."),
     (
         "feita no registro",
-        {"nome": "Pão", "dia": "2026-12-09", "feita": True},
-        "feita",
+        {"nome": "Pão", "dia": "2026-12-09", "concluida": True},
+        "concluida",
         "Campo não aceito nesta operação.",
     ),
 ]

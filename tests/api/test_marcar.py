@@ -15,7 +15,7 @@ def _registrar(cliente: TestClient, nome: str = "Ir ao dentista", dia: str = "20
 
 
 def _marcar(cliente: TestClient, id: str, feita: Any) -> Any:
-    return cliente.patch(f"/tarefas/{id}", json={"feita": feita})
+    return cliente.patch(f"/tarefas/{id}", json={"concluida": feita})
 
 
 # --- Sucesso -----------------------------------------------------------------
@@ -29,7 +29,7 @@ def test_marcar_como_feita_devolve_a_tarefa_atualizada(cliente: TestClient) -> N
 
     assert resposta.status_code == 200
     assert resposta.headers["content-type"].startswith("application/json")
-    assert resposta.json() == {**tarefa, "feita": True}
+    assert resposta.json() == {**tarefa, "concluida": True}
 
 
 def test_desmarcar_volta_para_nao_feita(cliente: TestClient) -> None:
@@ -40,7 +40,7 @@ def test_desmarcar_volta_para_nao_feita(cliente: TestClient) -> None:
     resposta = _marcar(cliente, tarefa["id"], False)
 
     assert resposta.status_code == 200
-    assert resposta.json() == {**tarefa, "feita": False}
+    assert resposta.json() == {**tarefa, "concluida": False}
 
 
 @pytest.mark.parametrize("feita", [True, False], ids=["marcar de novo", "desmarcar de novo"])
@@ -52,7 +52,7 @@ def test_repetir_a_mesma_acao_e_aceito_sem_mudanca(cliente: TestClient, feita: b
     segunda = _marcar(cliente, tarefa["id"], feita)
 
     assert segunda.status_code == 200
-    assert segunda.json() == primeira.json() == {**tarefa, "feita": feita}
+    assert segunda.json() == primeira.json() == {**tarefa, "concluida": feita}
 
 
 def test_tarefa_de_dia_futuro_pode_ser_marcada(cliente: TestClient) -> None:
@@ -62,7 +62,7 @@ def test_tarefa_de_dia_futuro_pode_ser_marcada(cliente: TestClient) -> None:
     resposta = _marcar(cliente, tarefa["id"], True)
 
     assert resposta.status_code == 200
-    assert resposta.json()["feita"] is True
+    assert resposta.json()["concluida"] is True
 
 
 def test_mudanca_aparece_na_proxima_consulta_do_dia(cliente: TestClient) -> None:
@@ -72,7 +72,7 @@ def test_mudanca_aparece_na_proxima_consulta_do_dia(cliente: TestClient) -> None
     _marcar(cliente, tarefa["id"], True)
     consulta = cliente.get("/tarefas", params={"dia": "2026-12-07"})
 
-    assert consulta.json() == {"dia": "2026-12-07", "tarefas": [{**tarefa, "feita": True}]}
+    assert consulta.json() == {"dia": "2026-12-07", "tarefas": [{**tarefa, "concluida": True}]}
 
 
 # --- Tarefa não encontrada (cenário 4) -----------------------------------------
@@ -105,12 +105,12 @@ MSG_BOOL = "Deve ser verdadeiro (true) ou falso (false)."
 @pytest.mark.parametrize(
     ("corpo", "campo", "motivo"),
     [
-        ({}, "feita", "Campo obrigatório."),
-        ({"feita": "sim"}, "feita", MSG_BOOL),
-        ({"feita": 1}, "feita", MSG_BOOL),
-        ({"feita": "true"}, "feita", MSG_BOOL),
-        ({"feita": True, "nome": "x"}, "nome", "Campo não aceito nesta operação."),
-        ({"feita": True, "dia": "2026-12-10"}, "dia", "Campo não aceito nesta operação."),
+        ({}, "concluida", "Campo obrigatório."),
+        ({"concluida": "sim"}, "concluida", MSG_BOOL),
+        ({"concluida": 1}, "concluida", MSG_BOOL),
+        ({"concluida": "true"}, "concluida", MSG_BOOL),
+        ({"concluida": True, "nome": "x"}, "nome", "Campo não aceito nesta operação."),
+        ({"concluida": True, "dia": "2026-12-10"}, "dia", "Campo não aceito nesta operação."),
     ],
     ids=["sem feita", "texto", "número", "texto true", "com nome", "com dia"],
 )
@@ -133,6 +133,6 @@ def test_corpo_invalido_e_recusado_sem_alterar_a_tarefa(
 
 def test_corpo_invalido_tem_prioridade_sobre_tarefa_inexistente(cliente: TestClient) -> None:
     """Validação do corpo acontece antes de buscar a tarefa (contracts/api.md)."""
-    resposta = cliente.patch("/tarefas/nao-existe", json={"feita": "sim"})
+    resposta = cliente.patch("/tarefas/nao-existe", json={"concluida": "sim"})
 
     assert resposta.status_code == 422

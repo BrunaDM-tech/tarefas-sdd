@@ -93,7 +93,7 @@ def test_405_anuncia_todos_os_metodos_de_tarefas(cliente: TestClient) -> None:
 
 
 def test_405_anuncia_os_metodos_de_uma_tarefa(cliente: TestClient) -> None:
-    resposta = cliente.put("/tarefas/abc", json={"feita": True})
+    resposta = cliente.put("/tarefas/abc", json={"concluida": True})
 
     assert resposta.status_code == 405
     assert _metodos_permitidos(resposta) == {"PATCH"}

@@ -27,14 +27,14 @@ class SituacaoAtualizar(ModeloBase):
     model_config = ConfigDict(extra="forbid")
 
     # Estrito: só `true`/`false` do JSON; "true", "sim" ou 1 são recusados.
-    feita: Annotated[bool, Field(strict=True)]
+    feita: Annotated[bool, Field(strict=True, alias="concluida")]
 
 
 class TarefaResposta(ModeloBase):
     id: str
     nome: str
     dia: date
-    feita: bool
+    feita: bool = Field(alias="concluida")
 
     @classmethod
     def de_tarefa(cls, t: Tarefa) -> Self:
