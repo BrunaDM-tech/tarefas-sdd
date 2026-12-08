@@ -1,0 +1,323 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "API de Tarefas",
+    "description": "Agenda de tarefas por dia: registrar tarefas, consultar as tarefas de um dia e marcar ou desmarcar como feitas. Dados em memória.",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8000",
+      "description": "Servidor local"
+    }
+  ],
+  "paths": {
+    "/tarefas": {
+      "post": {
+        "tags": [
+          "Tarefas"
+        ],
+        "summary": "Registrar Tarefa",
+        "description": "Registra uma tarefa num dia (passado, hoje ou futuro); ela nasce não feita.\n\nResponde 201 com a tarefa criada e o cabeçalho Location.",
+        "operationId": "registrar_tarefa_tarefas_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TarefaCriar"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarefaResposta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos (Problem Details com invalidParams).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Tarefas"
+        ],
+        "summary": "Consultar Dia",
+        "description": "Lista as tarefas de um dia (AAAA-MM-DD), na ordem de registro.\n\nUm dia sem tarefas responde 200 com a lista vazia.",
+        "operationId": "consultar_dia_tarefas_get",
+        "parameters": [
+          {
+            "name": "dia",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dia"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiaDaAgendaResposta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos (Problem Details com invalidParams).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tarefas/{id}": {
+      "patch": {
+        "tags": [
+          "Tarefas"
+        ],
+        "summary": "Atualizar Situacao",
+        "description": "Marca (feita: true) ou desmarca (feita: false) uma tarefa.\n\nA operação é idempotente: repetir o mesmo pedido não muda o resultado.",
+        "operationId": "atualizar_situacao_tarefas__id__patch",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SituacaoAtualizar"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TarefaResposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tarefa não encontrada (Problem Details).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos (Problem Details com invalidParams).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DiaDaAgendaResposta": {
+        "properties": {
+          "dia": {
+            "type": "string",
+            "format": "date",
+            "title": "Dia"
+          },
+          "tarefas": {
+            "items": {
+              "$ref": "#/components/schemas/TarefaResposta"
+            },
+            "type": "array",
+            "title": "Tarefas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dia",
+          "tarefas"
+        ],
+        "title": "DiaDaAgendaResposta"
+      },
+      "SituacaoAtualizar": {
+        "properties": {
+          "feita": {
+            "type": "boolean",
+            "title": "Feita"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "feita"
+        ],
+        "title": "SituacaoAtualizar"
+      },
+      "TarefaCriar": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "dia": {
+            "type": "string",
+            "title": "Dia"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nome",
+          "dia"
+        ],
+        "title": "TarefaCriar"
+      },
+      "TarefaResposta": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "dia": {
+            "type": "string",
+            "format": "date",
+            "title": "Dia"
+          },
+          "feita": {
+            "type": "boolean",
+            "title": "Feita"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nome",
+          "dia",
+          "feita"
+        ],
+        "title": "TarefaResposta"
+      },
+      "ParametroInvalido": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "reason"
+        ],
+        "title": "ParametroInvalido",
+        "type": "object"
+      },
+      "Problema": {
+        "description": "Problem Details (RFC 9457), como em contracts/api.md.",
+        "properties": {
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "integer"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "instance": {
+            "title": "Instance",
+            "type": "string"
+          },
+          "invalidParams": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ParametroInvalido"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Invalidparams"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance"
+        ],
+        "title": "Problema",
+        "type": "object"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Tarefas",
+      "description": "Registrar, consultar e marcar tarefas."
+    }
+  ]
+}

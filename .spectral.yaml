@@ -1,0 +1,34 @@
+# Regras do Spectral (linter de OpenAPI) para o contrato em openapi.json.
+# Rodar localmente: npx @stoplight/spectral-cli lint openapi.json
+
+# Regras padrão recomendadas para OpenAPI 3.x.
+extends: ["spectral:oas"]
+
+rules:
+  # Desligada: projeto de estudo, sem um responsável a contatar; e o contrato
+  # fica num repositório público, então não deve levar dados pessoais.
+  info-contact: off
+
+  # Constituição, princípio I: campos do JSON em camelCase.
+  campos-camel-case:
+    description: Campos dos modelos de JSON devem estar em camelCase.
+    message: "O campo '{{property}}' não está em camelCase."
+    severity: error
+    given: "$.components.schemas[*].properties"
+    then:
+      field: "@key"
+      function: casing
+      functionOptions:
+        type: camel
+
+  # Constituição, princípio II: erros em Problem Details (RFC 9457).
+  erros-4xx-problem-json:
+    description: Respostas 4xx devem usar application/problem+json.
+    message: "Resposta de erro sem application/problem+json: {{path}}"
+    severity: error
+    given: "$.paths[*][*].responses[?(@property.match(/^4/))].content"
+    then:
+      field: "@key"
+      function: pattern
+      functionOptions:
+        match: "^application/problem\\+json$"

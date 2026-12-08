@@ -54,3 +54,33 @@ def test_modelos_de_erro_padrao_do_fastapi_nao_aparecem(openapi: dict[str, Any])
 
     assert "HTTPValidationError" not in schemas
     assert "ValidationError" not in schemas
+
+
+# --- Documentação geral (avisos do Spectral, regras spectral:oas) -------------------
+
+OPERACOES = [("/tarefas", "post"), ("/tarefas", "get"), ("/tarefas/{id}", "patch")]
+
+
+def test_api_tem_descricao_e_servidor(openapi: dict[str, Any]) -> None:
+    assert openapi["info"].get("description")
+    assert openapi.get("servers"), "o contrato deve declarar ao menos um servidor"
+    assert all(servidor.get("url") for servidor in openapi["servers"])
+
+
+@pytest.mark.parametrize(
+    ("caminho", "metodo"), OPERACOES, ids=[f"{m.upper()} {c}" for c, m in OPERACOES]
+)
+def test_operacao_tem_descricao_e_tag(
+    openapi: dict[str, Any], caminho: str, metodo: str
+) -> None:
+    operacao = openapi["paths"][caminho][metodo]
+
+    assert operacao.get("description")
+    assert operacao.get("tags") == ["Tarefas"]
+
+
+def test_tag_tarefas_declarada_com_descricao(openapi: dict[str, Any]) -> None:
+    tags = {tag["name"]: tag for tag in openapi.get("tags", [])}
+
+    assert "Tarefas" in tags
+    assert tags["Tarefas"].get("description")

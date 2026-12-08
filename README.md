@@ -24,6 +24,22 @@ uv sync
 uv run pytest
 ```
 
+## Contrato OpenAPI (Spectral)
+
+O contrato fica versionado em `openapi.json`. Depois de mudar rotas ou modelos,
+regenere o arquivo (um teste falha se ele ficar desatualizado):
+
+```bash
+uv run python -m tarefas_sdd.exportar_openapi
+```
+
+Para validar o contrato com as regras de `.spectral.yaml` (precisa de Node.js;
+o CI roda o mesmo comando):
+
+```bash
+npx @stoplight/spectral-cli@6 lint openapi.json --fail-severity warn
+```
+
 ## Subir a API
 
 ```bash
