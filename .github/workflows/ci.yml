@@ -37,3 +37,37 @@ jobs:
 
       - name: Validar o openapi.json com o Spectral
         run: npx --yes @stoplight/spectral-cli@6 lint openapi.json --fail-severity warn
+
+  compatibilidade:
+    name: Compatibilidade (oasdiff)
+    # Só faz sentido em PR: compara o contrato da branch de destino com o do PR.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      OASDIFF_VERSAO: "1.42.0"
+      BRANCH_DESTINO: ${{ github.base_ref }}
+    steps:
+      - name: Baixar o código (com histórico)
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Pegar o contrato da branch de destino (o "antes")
+        run: git show "origin/${BRANCH_DESTINO}:openapi.json" > "$RUNNER_TEMP/openapi-antes.json"
+
+      - name: Instalar o oasdiff (versão fixa, checksum conferido)
+        run: |
+          cd "$RUNNER_TEMP"
+          base="https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSAO}"
+          pacote="oasdiff_${OASDIFF_VERSAO}_linux_amd64.tar.gz"
+          curl -fsSLO "$base/$pacote"
+          curl -fsSLO "$base/checksums.txt"
+          grep " $pacote\$" checksums.txt | sha256sum -c -
+          tar -xzf "$pacote" oasdiff
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Listar o que mudou na API (informativo)
+        run: oasdiff changelog "$RUNNER_TEMP/openapi-antes.json" openapi.json
+
+      - name: Reprovar se houver mudança que quebra clientes
+        run: oasdiff breaking "$RUNNER_TEMP/openapi-antes.json" openapi.json --fail-on ERR
