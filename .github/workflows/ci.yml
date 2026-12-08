@@ -27,3 +27,13 @@ jobs:
 
       - name: Rodar os testes
         run: uv run pytest
+
+  contrato:
+    name: Contrato (Spectral)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v5
+
+      - name: Validar o openapi.json com o Spectral
+        run: npx --yes @stoplight/spectral-cli@6 lint openapi.json --fail-severity warn
