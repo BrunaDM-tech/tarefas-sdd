@@ -1,5 +1,6 @@
 """Modelos de entrada e saída da API (JSON em camelCase via alias)."""
 
+import sys
 from datetime import date
 from typing import Annotated, Any, Self
 
@@ -19,19 +20,11 @@ from tarefas_sdd.dominio import (
 # json_schema_extra, e não como restrições do Pydantic. Um max_length do Pydantic, por
 # exemplo, contaria os espaços das pontas, que o domínio remove antes de medir.
 
-# Os 29 caracteres que str.isspace() considera espaço (são os que str.strip() remove).
-# Vão listados um a um porque o atalho de "espaço" das expressões regulares muda de
-# sentido entre o Python e o JSON Schema (regex do JavaScript): U+001C a U+001F e
-# U+0085 só são espaço no Python, e U+FEFF só no JavaScript.
-_ESPACOS_DO_DOMINIO = (
-    0x09, 0x0A, 0x0B, 0x0C, 0x0D,  # tab, quebra de linha, tab vertical, form feed, retorno
-    0x1C, 0x1D, 0x1E, 0x1F,  # separadores de arquivo, grupo, registro e unidade
-    0x20, 0x85, 0xA0, 0x1680,  # espaço, próxima linha, espaço sem quebra, espaço ogham
-    *range(0x2000, 0x200B),  # espaços tipográficos (en, em, fino, etc.)
-    0x2028, 0x2029, 0x202F, 0x205F, 0x3000,  # separadores de linha e parágrafo, e outros
-)
+# Os caracteres que str.isspace() considera espaço (os que str.strip() remove), um a um,
+# porque o atalho de "espaço" das regex muda entre o Python e o JSON Schema (U+0085 etc.).
+_ESPACOS = "".join(c for c in map(chr, range(sys.maxunicode + 1)) if c.isspace())
 # Escapes de texto, que o Python e o JavaScript leem igual (sem invisíveis no contrato).
-_CLASSE_DE_ESPACOS = "".join(map(chr, _ESPACOS_DO_DOMINIO)).encode("unicode_escape").decode()
+_CLASSE_DE_ESPACOS = _ESPACOS.encode("unicode_escape").decode()
 
 ESQUEMA_NOME: dict[str, Any] = {
     "minLength": 1,
