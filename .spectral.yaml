@@ -1,7 +1,5 @@
-# Regras do Spectral (linter de OpenAPI) para o contrato em openapi.json.
 # Rodar localmente: npx @stoplight/spectral-cli lint openapi.json
 
-# Regras padrão recomendadas para OpenAPI 3.x.
 extends: ["spectral:oas"]
 
 rules:

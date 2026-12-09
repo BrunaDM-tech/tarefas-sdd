@@ -114,3 +114,24 @@ def test_traducoes_de_validacao_so_usam_mensagens_do_contrato() -> None:
     from tarefas_sdd.problemas import _MENSAGENS_VALIDACAO
 
     assert set(_MENSAGENS_VALIDACAO.values()) <= MENSAGENS_DO_CONTRATO
+
+
+def test_corpo_que_nem_e_texto_valido_devolve_422_corpo_invalido(cliente: TestClient) -> None:
+    """Achado do Schemathesis: bytes que não decodificam como texto davam 400 sem documentação.
+
+    O contrato (contracts/api.md) diz que corpo que não é um objeto JSON responde 422.
+    """
+    corpo_binario = b"\x00" * 13  # não decodifica em UTF-8/16/32: o FastAPI levantava 400
+
+    for metodo, caminho in (("POST", "/tarefas"), ("PATCH", "/tarefas/qualquer")):
+        resposta = cliente.request(
+            metodo, caminho, content=corpo_binario, headers={"Content-Type": "application/json"}
+        )
+
+        assert resposta.status_code == 422, metodo
+        assert resposta.headers["content-type"].startswith(PROBLEM_JSON)
+        corpo = resposta.json()
+        assert corpo["type"] == "/problemas/dados-invalidos"
+        assert corpo["invalidParams"] == [
+            {"name": "body", "reason": "O corpo deve ser um objeto JSON."}
+        ]

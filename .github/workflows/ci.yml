@@ -69,5 +69,6 @@ jobs:
       - name: Listar o que mudou na API (informativo)
         run: oasdiff changelog "$RUNNER_TEMP/openapi-antes.json" openapi.json
 
+      # Falsos positivos revisados ficam em .oasdiff-ignore, cada um com a justificativa.
       - name: Reprovar se houver mudança que quebra clientes
-        run: oasdiff breaking "$RUNNER_TEMP/openapi-antes.json" openapi.json --fail-on ERR
+        run: oasdiff breaking "$RUNNER_TEMP/openapi-antes.json" openapi.json --fail-on ERR --err-ignore .oasdiff-ignore

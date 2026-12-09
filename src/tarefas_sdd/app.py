@@ -15,6 +15,7 @@ from tarefas_sdd.dominio import (
     nova_tarefa,
 )
 from tarefas_sdd.esquemas import (
+    ESQUEMA_DIA,
     DiaDaAgendaResposta,
     Problema,
     SituacaoAtualizar,
@@ -30,9 +31,6 @@ def obter_repositorio(request: Request) -> RepositorioEmMemoria:
 
 
 Repositorio = Annotated[RepositorioEmMemoria, Depends(obter_repositorio)]
-
-
-# --- Documentação dos erros (T044) ---------------------------------------------
 
 
 def _erro(descricao: str) -> dict[str, Any]:
@@ -65,9 +63,6 @@ def _openapi_com_problema(app: FastAPI) -> dict[str, Any]:
         componentes["Problema"] = problema
         app.openapi_schema = esquema
     return app.openapi_schema
-
-
-# --- Aplicação -------------------------------------------------------------------
 
 
 def criar_app() -> FastAPI:
@@ -112,7 +107,10 @@ def criar_app() -> FastAPI:
         tags=["Tarefas"],
     )
     async def consultar_dia(
-        dia: Annotated[str, Query(), AfterValidator(interpretar_dia)], repo: Repositorio
+        dia: Annotated[
+            str, Query(json_schema_extra=ESQUEMA_DIA), AfterValidator(interpretar_dia)
+        ],
+        repo: Repositorio,
     ) -> DiaDaAgendaResposta:
         """Lista as tarefas de um dia (AAAA-MM-DD), na ordem de registro.
 

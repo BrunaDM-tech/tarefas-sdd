@@ -20,6 +20,9 @@ _DETALHES_HTTP = {
 
 _CORPO_INVALIDO = "O corpo deve ser um objeto JSON."
 
+# Mensagem do HTTPException 400 que o FastAPI levanta quando o corpo nem decodifica como texto.
+_FASTAPI_CORPO_ILEGIVEL = "There was an error parsing the body"
+
 # Tradução dos tipos de erro do Pydantic mais comuns (contracts/api.md, "Mensagens").
 _MENSAGENS_VALIDACAO = {
     "missing": "Campo obrigatório.",
@@ -64,6 +67,10 @@ async def _tarefa_nao_encontrada(request: Request, exc: TarefaNaoEncontrada) -> 
 
 async def _erro_http(request: Request, exc: StarletteHTTPException) -> JSONResponse:
     status = exc.status_code
+    if status == 400 and exc.detail == _FASTAPI_CORPO_ILEGIVEL:
+        # Corpo que nem decodifica como texto: para o contrato, é só um corpo que não é
+        # um objeto JSON (422), igual ao JSON malformado.
+        return _dados_invalidos(request, [{"name": "body", "reason": _CORPO_INVALIDO}])
     resposta = problema(
         request,
         status=status,
@@ -99,15 +106,19 @@ def _parametro_invalido(erro: dict[str, Any]) -> dict[str, str]:
     return {"name": nome, "reason": motivo}
 
 
-async def _erro_validacao(request: Request, exc: RequestValidationError) -> JSONResponse:
+def _dados_invalidos(request: Request, parametros: list[dict[str, str]]) -> JSONResponse:
     return problema(
         request,
         status=422,
         title="Dados inválidos",
         detail="Um ou mais campos da requisição são inválidos.",
         type="/problemas/dados-invalidos",
-        invalidParams=[_parametro_invalido(e) for e in exc.errors()],
+        invalidParams=parametros,
     )
+
+
+async def _erro_validacao(request: Request, exc: RequestValidationError) -> JSONResponse:
+    return _dados_invalidos(request, [_parametro_invalido(e) for e in exc.errors()])
 
 
 async def _erro_interno(request: Request, exc: Exception) -> JSONResponse:

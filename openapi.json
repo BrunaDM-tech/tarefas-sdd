@@ -67,6 +67,9 @@
             "required": true,
             "schema": {
               "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "description": "Dia da agenda, uma data válida no formato AAAA-MM-DD (sem horário).",
               "title": "Dia"
             }
           }
@@ -201,11 +204,18 @@
         "properties": {
           "nome": {
             "type": "string",
-            "title": "Nome"
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "[^\\t\\n\\x0b\\x0c\\r\\x1c\\x1d\\x1e\\x1f \\x85\\xa0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]",
+            "title": "Nome",
+            "description": "Nome da tarefa. Obrigatório e não pode ficar em branco; os espaços das pontas são removidos e o resultado pode ter no máximo 200 caracteres."
           },
           "dia": {
             "type": "string",
-            "title": "Dia"
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "format": "date",
+            "title": "Dia",
+            "description": "Dia da agenda, uma data válida no formato AAAA-MM-DD (sem horário)."
           }
         },
         "additionalProperties": false,
