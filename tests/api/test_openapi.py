@@ -1,5 +1,7 @@
 """T044: o OpenAPI documenta os erros reais (Problem Details), não o HTTPValidationError padrão."""
 
+import re
+import sys
 from typing import Any
 
 import pytest
@@ -84,3 +86,51 @@ def test_tag_tarefas_declarada_com_descricao(openapi: dict[str, Any]) -> None:
 
     assert "Tarefas" in tags
     assert tags["Tarefas"].get("description")
+
+
+# --- Regras de nome e dia documentadas (achado ST202 do Schemathesis) ----------------
+
+PADRAO_DIA = "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+
+
+def test_nome_documenta_obrigatorio_e_limite(openapi: dict[str, Any]) -> None:
+    nome = openapi["components"]["schemas"]["TarefaCriar"]["properties"]["nome"]
+
+    assert nome["type"] == "string"
+    assert nome["minLength"] == 1
+    assert nome["maxLength"] == 200
+    assert nome.get("description")
+
+
+def test_dia_do_corpo_documenta_formato_de_data(openapi: dict[str, Any]) -> None:
+    dia = openapi["components"]["schemas"]["TarefaCriar"]["properties"]["dia"]
+
+    assert dia["type"] == "string"
+    assert dia["format"] == "date"
+    assert dia["pattern"] == PADRAO_DIA
+    assert dia.get("description")
+
+
+def test_dia_da_consulta_documenta_formato_de_data(openapi: dict[str, Any]) -> None:
+    (parametro,) = openapi["paths"]["/tarefas"]["get"]["parameters"]
+    dia = parametro["schema"]
+
+    assert parametro["name"] == "dia"
+    assert dia["format"] == "date"
+    assert dia["pattern"] == PADRAO_DIA
+
+
+def test_padrao_do_nome_classifica_espacos_igual_ao_dominio(openapi: dict[str, Any]) -> None:
+    r"""O nome é válido se tem ao menos um caractere que o domínio não remove no trim.
+
+    O domínio usa str.strip(), que segue str.isspace(). Os atalhos \s e \S não servem
+    no contrato: no Python incluem \x1c-\x1f e \x85, e no JSON Schema (regex do
+    JavaScript) incluem \ufeff. O Schemathesis achou essa diferença (nome "\u0085").
+    """
+    padrao = openapi["components"]["schemas"]["TarefaCriar"]["properties"]["nome"]["pattern"]
+
+    assert r"\s" not in padrao.lower(), "atalho de espaço tem sentidos diferentes por linguagem"
+    regex = re.compile(padrao)
+    for codigo in range(sys.maxunicode + 1):
+        caractere = chr(codigo)
+        assert bool(regex.search(caractere)) == (not caractere.isspace()), hex(codigo)

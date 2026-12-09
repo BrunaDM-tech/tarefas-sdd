@@ -51,12 +51,18 @@ localmente, com o binário do oasdiff instalado:
 ```bash
 git show origin/master:openapi.json > antes.json
 oasdiff changelog antes.json openapi.json            # tudo o que mudou
-oasdiff breaking antes.json openapi.json --fail-on ERR  # só o que quebra
+oasdiff breaking antes.json openapi.json --fail-on ERR --err-ignore .oasdiff-ignore  # só o que quebra
 ```
 
 Se a quebra for intencional, isso deve ser uma decisão consciente, registrada
 na spec e na descrição do PR (por exemplo, marcando a rota como `deprecated`
 antes de removê-la).
+
+Às vezes o oasdiff aponta como quebra algo que não quebra ninguém: por exemplo,
+passar a documentar uma regra que a API já aplicava. Essas exceções ficam em
+`.oasdiff-ignore`, uma por linha (`MÉTODO CAMINHO texto-da-mudança`), sempre com
+a justificativa em comentário. O arquivo entra no PR, então a exceção também é
+revisada.
 
 ## Subir a API
 

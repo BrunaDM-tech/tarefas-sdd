@@ -11,9 +11,6 @@ MSG_NOME_LONGO = "O nome pode ter no máximo 200 caracteres."
 MSG_DIA = "O dia deve ser uma data válida no formato AAAA-MM-DD."
 
 
-# --- Sucesso -----------------------------------------------------------------
-
-
 def test_registra_tarefa_com_nome_e_dia(cliente: TestClient) -> None:
     """Cenário 1: tarefa guardada com id único, nome, dia e "não feita"."""
     resposta = cliente.post("/tarefas", json={"nome": "Ir ao dentista", "dia": "2026-12-09"})

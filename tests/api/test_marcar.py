@@ -18,9 +18,6 @@ def _marcar(cliente: TestClient, id: str, feita: Any) -> Any:
     return cliente.patch(f"/tarefas/{id}", json={"feita": feita})
 
 
-# --- Sucesso -----------------------------------------------------------------
-
-
 def test_marcar_como_feita_devolve_a_tarefa_atualizada(cliente: TestClient) -> None:
     """Cenário 1."""
     tarefa = _registrar(cliente)
@@ -96,8 +93,6 @@ def test_tarefa_inexistente_devolve_404(cliente: TestClient, id: str, feita: boo
     assert corpo["detail"] == f"Não existe tarefa com o identificador '{id}'."
     assert corpo["instance"] == f"/tarefas/{id}"
 
-
-# --- Corpo inválido ------------------------------------------------------------
 
 MSG_BOOL = "Deve ser verdadeiro (true) ou falso (false)."
 

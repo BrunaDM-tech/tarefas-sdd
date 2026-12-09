@@ -1,0 +1,14 @@
+# Mudanças que o "oasdiff breaking" acusa, mas que não quebram nenhum cliente.
+# Formato: MÉTODO CAMINHO texto-da-mudança.
+#
+# Regras de nome e dia documentadas no contrato (achado ST202 do Schemathesis):
+# a API JÁ recusava esses valores com 422 desde a feature 002 (normalizar_nome e
+# interpretar_dia no domínio); só o contrato passou a descrevê-las. Depois que este
+# PR entrar na master, estas linhas deixam de ser necessárias e podem ser removidas.
+GET /tarefas added the pattern `^[0-9]{4}-[0-9]{2}-[0-9]{2}$` to the `query` request parameter `dia`
+GET /tarefas for the `query` request parameter `dia`, the `format` was changed from `none` to `date`
+POST /tarefas the `nome` request property's maxLength was set to `200`
+POST /tarefas the `nome` request property's minLength was set to `1`
+POST /tarefas added the pattern `[^\t\n\x0b\x0c\r\x1c\x1d\x1e\x1f \x85\xa0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000]` to the request property `nome`
+POST /tarefas added the pattern `^[0-9]{4}-[0-9]{2}-[0-9]{2}$` to the request property `dia`
+POST /tarefas the `dia` request property `format` changed from `none` to `date`
