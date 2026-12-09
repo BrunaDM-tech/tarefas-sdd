@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-06
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "A pessoa quer organizar as tarefas do dia a dia como uma agenda.
 Cada tarefa tem um nome e um dia. Ela quer registrar o que precisa fazer nos próximos dias e
