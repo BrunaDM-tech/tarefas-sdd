@@ -43,8 +43,8 @@ primeiro transformam a especificação em critérios verificáveis.
 - Regras de negócio (validações de domínio, transições de estado, cálculos) MUST viver em
   funções puras, em módulo separado das rotas HTTP.
 - Essas funções MUST NOT importar FastAPI, acessar `Request`/`Response`, nem ler ou alterar
-  o armazenamento em memória diretamente; recebem dados e devolvem resultados (ou levantam
-  exceções de domínio).
+  o armazenamento diretamente; recebem dados e devolvem resultados (ou levantam exceções de
+  domínio).
 - As rotas MUST se limitar a: receber e validar a entrada, chamar as regras e o
   armazenamento, e traduzir o resultado (ou exceção de domínio) para HTTP.
 
@@ -65,8 +65,13 @@ ciclo especificar → planejar → implementar curto.
 
 - Linguagem: Python (versão definida em `.python-version` / `pyproject.toml`).
 - Framework HTTP: FastAPI; modelos e validação: Pydantic.
-- Persistência: dados exclusivamente em memória. Não há banco de dados; os dados se perdem
-  ao reiniciar o processo. Introduzir persistência exige emenda a esta constituição.
+- Persistência: os dados MUST ser guardados em banco de dados relacional (SQL) e MUST
+  sobreviver ao reinício do processo. O produto específico de banco é escolhido e justificado
+  no plano de cada funcionalidade.
+- O acesso ao banco MUST ficar restrito à camada de repositório; rotas e regras de domínio
+  MUST NOT falar com o banco diretamente.
+- Cada teste MUST rodar com armazenamento isolado (banco próprio, descartado ao fim do teste),
+  para que um teste não enxergue dados de outro.
 - Testes: pytest. Gerenciamento de dependências e execução: uv.
 - Estilo: API REST, com recursos nomeados no plural e métodos/códigos de status HTTP usados
   conforme a semântica padrão.
@@ -95,4 +100,4 @@ ciclo especificar → planejar → implementar curto.
 - Revisão de conformidade: todo PR MUST ser verificado contra os Princípios I–V; qualquer
   desvio MUST ser justificado explicitamente no plano (seção de complexidade) ou no PR.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-06
+**Version**: 1.1.0 | **Ratified**: 2026-12-06 | **Last Amended**: 2026-12-12
